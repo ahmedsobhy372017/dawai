@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دوائي (Dawai)</title>
+<meta name="theme-color" content="#0e7490">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="دوائي">
+<meta name="description" content="دوائي (Dawai) — تذكير المرضى بمواعيد الدواء وتسجيل الجرعات">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root{--teal:#0e7490;--teal-dark:#155e75;--mint:#ecfeff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+    --ok:#059669;--ok-bg:#ecfdf5;--late:#dc2626;--late-bg:#fef2f2;--warn:#b45309;--warn-bg:#fffbeb;--card:#fff;--bg:#f6f8fb}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Cairo",system-ui,-apple-system,sans-serif;background:var(--bg);
+    color:var(--ink);font-size:16px;line-height:1.6;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  header{background:linear-gradient(135deg,var(--teal),#0891b2 60%,#0ea5a4);color:#fff;
+    padding:calc(16px + env(safe-area-inset-top)) 16px 18px;border-radius:0 0 22px 22px;box-shadow:0 6px 18px rgba(14,116,144,.22)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:46px;height:46px;border-radius:14px;overflow:hidden;background:#fff;flex:0 0 auto}
+  .logo img{width:100%;height:100%;display:block}
+  h1{margin:0;font-size:23px;font-weight:800}
+  h1 .en{font-size:14px;font-weight:600;opacity:.9}
+  .today{margin:2px 0 0;font-size:13px;opacity:.92}
+  .syncbar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;
+    padding:6px 12px;font-size:12.5px;display:inline-flex;gap:6px;align-items:center;font-family:inherit}
+  button.chip{cursor:pointer}
+  .chip.on{background:#fff;color:var(--teal-dark);border-color:#fff;font-weight:800}
+  main{padding:14px 14px 8px;max-width:640px;margin:0 auto}
+  section{display:none}
+  section.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+  h2{font-size:18px;margin:4px 2px 12px;font-weight:800}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .dose{display:flex;gap:12px;align-items:center}
+  .dose .time{min-width:76px;text-align:center;background:var(--mint);color:var(--teal-dark);border-radius:12px;padding:8px 6px;font-weight:800;font-size:14px;line-height:1.25}
+  .dose .body{flex:1;min-width:0}
+  .dose .name{font-weight:800;font-size:16.5px;margin:0}
+  .dose .dose-txt{color:var(--muted);font-size:13.5px;margin:1px 0 0}
+  .status{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;display:inline-block;margin-top:6px}
+  .st-taken{background:var(--ok-bg);color:var(--ok)}
+  .st-late{background:var(--late-bg);color:var(--late)}
+  .st-due{background:var(--warn-bg);color:var(--warn)}
+  .st-next{background:#eef2ff;color:#4338ca}
+  .btn{border:0;border-radius:12px;padding:11px 16px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}
+  .btn-primary{background:var(--teal);color:#fff}
+  .btn-primary:active{background:var(--teal-dark)}
+  .btn-ghost{background:#fff;color:var(--teal-dark);border:1.5px solid var(--line)}
+  .btn-ok{background:var(--ok);color:#fff;white-space:nowrap}
+  .btn-danger{background:#fff;color:var(--late);border:1.5px solid #fecaca;padding:8px 12px;font-size:13px}
+  .btn-block{width:100%;margin-top:10px}
+  .btn-sm{padding:7px 12px;font-size:13px;border-radius:10px}
+  label{display:block;font-size:13.5px;font-weight:700;margin:12px 2px 6px;color:#334155}
+  input[type=text],input[type=number],input[type=time],select{width:100%;padding:12px;border:1.5px solid var(--line);
+    border-radius:12px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,116,144,.12)}
+  .times-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+  .times-row input{flex:1}
+  .times-row .rm{all:unset;cursor:pointer;color:var(--late);font-size:20px;padding:0 8px}
+  .row2{display:flex;gap:10px}
+  .row2>div{flex:1}
+  .empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:14.5px}
+  .empty .big{font-size:40px;display:block;margin-bottom:8px;opacity:.75}
+  nav{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -4px 14px rgba(15,23,42,.05)}
+  nav button{all:unset;flex:1;text-align:center;cursor:pointer;color:var(--muted);font-size:11px;font-weight:700;padding:4px 0;border-radius:12px}
+  nav button .ic{display:block;font-size:20px;line-height:1.35;margin-bottom:1px}
+  nav button.on{color:var(--teal)}
+  .logday{font-weight:800;font-size:13.5px;color:#334155;margin:14px 4px 8px}
+  .logrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;
+    border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px}
+  .logrow .t{font-weight:800;color:var(--teal-dark);min-width:66px;font-size:13.5px}
+  .logrow .n{flex:1;font-size:14.5px;min-width:0}
+  .badge{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .b-taken{background:var(--ok-bg);color:var(--ok)}
+  .b-skipped{background:#f1f5f9;color:#475569}
+  .meditem{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .meditem .times{color:var(--muted);font-size:13px;margin-top:3px}
+  .banner{position:fixed;top:calc(10px + env(safe-area-inset-top));inset-inline:12px;z-index:40;background:#0f172a;
+    color:#fff;border-radius:14px;padding:12px 14px;display:none;box-shadow:0 10px 26px rgba(2,6,23,.35);max-width:600px;margin:0 auto}
+  .banner.show{display:block;animation:fade .2s ease}
+  .banner b{display:block;font-size:15px}
+  .banner span{font-size:13px;opacity:.85}
+  .banner .x{position:absolute;inset-inline-end:10px;top:8px;background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
+  .hint{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
+  .warnbox{background:var(--warn-bg);border:1px solid #fde68a;color:#7c2d12;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+  .okbox{background:var(--ok-bg);border:1px solid #a7f3d0;color:#065f46;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+  .tonerow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .tonerow:last-child{border-bottom:0}
+  .tonerow .lbl{flex:1;font-size:14.5px;font-weight:700}
+  .tonerow .pick{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto}
+  .tonerow.sel .pick{border-color:var(--teal);background:radial-gradient(circle,var(--teal) 45%,#fff 52%)}
+  .toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));inset-inline:0;text-align:center;z-index:50;pointer-events:none}
+  .toast span{display:inline-block;background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;transition:opacity .25s}
+  .toast span.show{opacity:.95}
+  footer{text-align:center;color:#94a3b8;font-size:11.5px;padding:16px 10px 6px}
+  .progress{height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin:6px 0 8px}
+  .progress i{display:block;height:100%;background:var(--teal);width:0}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="icon-192.png" alt="دوائي"></div>
+    <div>
+      <h1>دوائي <span class="en">(Dawai)</span></h1>
+      <p class="today" id="todayLabel">—</p>
+    </div>
+  </div>
+  <div class="syncbar">
+    <span class="chip" id="syncChip">⏳ جاري التحضير</span>
+    <button class="chip" id="notifChip" type="button">🔔 تشغيل التنبيهات</button>
+  </div>
+</header>
+
+<div class="banner" id="banner">
+  <button class="x" id="bannerX">×</button>
+  <b id="bannerTitle">وقت الدوا 💊</b>
+  <span id="bannerBody"></span>
+</div>
+
+<main>
+  <section id="view-today" class="active">
+    <h2>مواعيد النهارده</h2>
+    <div id="todaySummary"></div>
+    <div id="todayList"></div>
+    <button class="btn btn-ghost btn-block" id="testBtn">تجربة التنبيه (اختبار)</button>
+  </section>
+
+  <section id="view-add">
+    <h2>إضافة دواء</h2>
+    <div class="card">
+      <label for="medName">اسم الدوا</label>
+      <input type="text" id="medName" placeholder="مثال: باراسيتامول 500">
+      <label for="medDose">الجرعة</label>
+      <input type="text" id="medDose" placeholder="مثال: قرص واحد / 5 مل">
+      <label>مواعيد الجرعة في اليوم</label>
+      <div id="timesWrap"></div>
+      <button class="btn btn-ghost" id="addTimeBtn" type="button" style="padding:8px 14px;font-size:14px">+ إضافة ميعاد تاني</button>
+      <div class="row2">
+        <div><label for="medDays">مدة العلاج (أيام)</label><input type="number" id="medDays" value="7" min="1" max="180"></div>
+        <div><label for="medStart">تاريخ البداية</label><input type="text" id="medStart" readonly></div>
+      </div>
+      <button class="btn btn-primary btn-block" id="saveMedBtn">حفظ الدوا</button>
+      <p class="hint">هيتم إنشاء مواعيد الجرعات تلقائيًا في الأيام اللي جاية، وهتلاقيها في «مواعيد النهارده».</p>
+    </div>
+  </section>
+
+  <section id="view-meds"><h2>أدويتي</h2><div id="medsList"></div></section>
+  <section id="view-log"><h2>السجل</h2><div id="logList"></div></section>
+
+  <section id="view-settings">
+    <h2>الإعدادات</h2>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">التنبيهات</div>
+      <div id="notifState"></div>
+      <button class="btn btn-primary btn-block" id="enableNotifBtn">تشغيل إشعارات الموبايل</button>
+      <p class="hint">لازم توافق على الإذن من المتصفح. على أندرويد: منيو ⋮ ← الإعدادات ← إعدادات الموقع ← الإشعارات ← سماح.</p>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:2px">نغمة التنبيه</div>
+      <p class="hint" style="margin-top:0">اختار النغمة ودوس «تجربة» تسمعها.</p>
+      <div id="toneList"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">نغمة من جهازك</div>
+      <p class="hint" style="margin-top:0">اختار ملف صوتي من الموبايل (mp3 / m4a / wav)، اسمعه الأول، وبعدين استخدمه. الملف بيتحفظ على الجهاز نفسه.</p>
+      <div id="customToneState" class="hint" style="margin:0 0 8px"></div>
+      <input type="file" id="toneFile" accept="audio/*" style="display:none">
+      <button class="btn btn-ghost btn-block" id="pickToneBtn" type="button">📁 اختار ملف صوتي من الجهاز</button>
+      <div id="customActions" style="display:none;margin-top:8px;display:none">
+        <button class="btn btn-ghost btn-sm" id="previewCustomBtn" type="button">▶ تجربة</button>
+        <button class="btn btn-primary btn-sm" id="useCustomBtn" type="button">استخدم النغمة</button>
+        <button class="btn btn-danger btn-sm" id="delCustomBtn" type="button">حذف</button>
+      </div>
+      <p class="hint">النغمة المخصصة بتشتغل من التطبيق نفسه (وهو مفتوح أو في الخلفية). إشعارات النظام على أندرويد بتستخدم نغمة الموبايل الافتراضية.</p>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">تنبيه مضمون والتطبيق قافل</div>
+      <p class="hint" style="margin-top:0">إشعارات الويب بتوصل والتطبيق مفتوح أو في الخلفية. لو عايز الموبايل ينبهك والتطبيق قافل تمامًا، نزّل مواعيدك على تقويم جوجل — التقويم بينبهك حتى لو التطبيق مقفول.</p>
+      <button class="btn btn-ghost btn-block" id="icsBtn">⬇️ نزّل مواعيدي لتقويم جوجل (.ics)</button>
+      <p class="hint">بعد التنزيل: افتح الملف ← «إضافة للتقويم» ← اختار تقويم جوجل. هيتعمل تذكير كل يوم في كل ميعاد.</p>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">التخزين</div>
+      <div id="storageState" class="hint"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-view="today"><span class="ic">📅</span>النهارده</button>
+  <button data-view="add"><span class="ic">➕</span>إضافة دواء</button>
+  <button data-view="meds"><span class="ic">💊</span>أدويتي</button>
+  <button data-view="log"><span class="ic">📋</span>السجل</button>
+  <button data-view="settings"><span class="ic">⚙️</span>إعدادات</button>
+</nav>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+<footer>دوائي (Dawai) — تذكير بمواعيد الدواء</footer>
+
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAF1T719HGXu9UkByCOWMNmSFNT0tMe9e8",
+  authDomain: "dawai-2a06c.firebaseapp.com",
+  projectId: "dawai-2a06c",
+  storageBucket: "dawai-2a06c.firebasestorage.app",
+  messagingSenderId: "848063430486",
+  appId: "1:848063430486:web:ae8021a7bf47919ca360f7"
+};
+const state = { mode: "local", uid: null, data: { meds: [], records: {}, settings: { tone: "soft" } }, ready: false };
+const LS_KEY = "dawai_data_v1", LS_NOTIFIED = "dawai_notified_v1";
+const pad = n => String(n).padStart(2, "0");
+const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); };
+const dateStr = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+const AR_DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const AR_MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function addDays(s,n){ const [y,m,d] = s.split("-").map(Number); const dt = new Date(y,m-1,d); dt.setDate(dt.getDate()+n); return dateStr(dt); }
+function fmtDate(s){ const [y,m,d] = s.split("-").map(Number); const dt = new Date(y,m-1,d); const t = todayStr();
+  if (s === t) return "النهارده"; if (s === addDays(t,-1)) return "امبارح"; return AR_DAYS[dt.getDay()] + " " + d + " " + AR_MONTHS[m-1]; }
+function fmtTime(t){ const [h,m] = t.split(":").map(Number); const ap = h < 12 ? "ص" : "م"; let hh = h % 12; if (hh === 0) hh = 12; return hh + ":" + pad(m) + " " + ap; }
+function mins(x){ const [h,m] = x.split(":").map(Number); return h*60+m; }
+function nowMins(){ const d = new Date(); return d.getHours()*60 + d.getMinutes(); }
+function timeMs(ds, hhmm){ const [y,m,d] = ds.split("-").map(Number); const [H,M] = hhmm.split(":").map(Number); return new Date(y,m-1,d,H,M,0,0).getTime(); }
+function uid4(){ return Math.random().toString(36).slice(2,10); }
+function toast(msg){ const el = document.getElementById("toastMsg"); el.textContent = msg; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"), 1900); }
+function esc(s){ return String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+let saveTimer = null;
+function queueSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(persist, 400); }
+async function persist(){
+  if (state.mode === "cloud" && window.__dawaiSave){ try { await window.__dawaiSave(); } catch(e){ console.warn("save failed", e); } }
+  else { try { localStorage.setItem(LS_KEY, JSON.stringify(state.data)); } catch(e){} }
+  renderAll();
+}
+function loadLocal(){
+  try { const raw = localStorage.getItem(LS_KEY); if (raw) state.data = Object.assign(state.data, JSON.parse(raw)); } catch(e){}
+  if (!state.data.settings) state.data.settings = { tone: "soft" };
+  if (!state.data.meds) state.data.meds = [];
+  if (!state.data.records) state.data.records = {};
+}
+async function boot(){
+  const configured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("__");
+  if (configured){
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+      const { getAuth, signInAnonymously, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+      const { getFirestore, doc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+      const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+      await new Promise((resolve, reject) => {
+        const unsub = onAuthStateChanged(auth, u => { if (u){ unsub(); resolve(u); } }, reject);
+        signInAnonymously(auth).catch(reject);
+        setTimeout(() => reject(new Error("auth timeout")), 20000);
+      }).then(u => { state.uid = u.uid; state.mode = "cloud"; });
+      const ref = doc(db, "users", state.uid, "data", "main");
+      window.__dawaiSave = () => setDoc(ref, { meds: state.data.meds, records: state.data.records, settings: state.data.settings, updatedAt: Date.now() });
+      onSnapshot(ref, snap => {
+        const d = snap.data();
+        if (d){ state.data.meds = d.meds || []; state.data.records = d.records || {}; if (d.settings) state.data.settings = d.settings; }
+        state.ready = true; setSyncChip(); renderAll(); scheduleNext();
+      }, err => { console.warn("snapshot", err); state.ready = true; setSyncChip(); renderAll(); });
+    } catch(e){ console.warn("Firebase unavailable", e); state.mode = "local"; loadLocal(); state.ready = true; }
+  } else { state.mode = "local"; loadLocal(); state.ready = true; }
+  setSyncChip(); renderAll(); scheduleNext();
+}
+function setSyncChip(){
+  const chip = document.getElementById("syncChip");
+  chip.innerHTML = state.mode === "cloud" ? "☁️ متزامن مع Firebase" : "📱 محفوظ على الجهاز";
+  const st = document.getElementById("storageState");
+  if (st) st.textContent = state.mode === "cloud"
+    ? "البيانات متزامنة مع Firebase وبتفضل موجودة على نفس الموبايل حتى لو مسحت بيانات المتصفح."
+    : "البيانات محفوظة على الجهاز بس (المتصفح منع الاتصال بالسحابة).";
+}
+function dosesForDate(ds){
+  const out = [];
+  for (const med of state.data.meds){
+    if (med.active === false) continue;
+    if (ds < med.startDate) continue;
+    const end = addDays(med.startDate, Math.max(1, med.days) - 1);
+    if (ds > end) continue;
+    for (const t of med.times) out.push({ key: med.id + "__" + ds + "__" + t, med, time: t, date: ds });
+  }
+  out.sort((a,b) => a.time.localeCompare(b.time));
+  return out;
+}
+function doseStatus(dose){
+  const rec = state.data.records[dose.key];
+  if (rec) return rec.status === "taken" ? "taken" : "skipped";
+  const ds = dose.date, t = todayStr();
+  if (ds < t) return "missed"; if (ds > t) return "next";
+  return mins(dose.time) <= nowMins() ? "due" : "next";
+}
+function saveRecord(key, status){ state.data.records[key] = { status, at: Date.now() }; queueSave(); toast(status === "taken" ? "تم تسجيل إن الجرعة اتاخدت ✓" : "تم تسجيل تخطي الجرعة"); }
+function renderAll(){
+  const now = new Date();
+  document.getElementById("todayLabel").textContent = AR_DAYS[now.getDay()] + " " + now.getDate() + " " + AR_MONTHS[now.getMonth()] + " " + now.getFullYear();
+  renderToday(); renderMeds(); renderLog(); renderSettings();
+}
+function renderToday(){
+  const list = document.getElementById("todayList"), sum = document.getElementById("todaySummary");
+  const doses = dosesForDate(todayStr());
+  if (!doses.length){ sum.innerHTML = ""; list.innerHTML = '<div class="card empty"><span class="big">💊</span>مفيش أدوية متسجلة النهارده.<br>ابدأ من «إضافة دواء».</div>'; return; }
+  const taken = doses.filter(d => doseStatus(d) === "taken").length;
+  sum.innerHTML = '<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#334155"><span>تقدم اليوم</span><span>' + taken + ' من ' + doses.length + '</span></div><div class="progress"><i style="width:' + Math.round(taken/doses.length*100) + '%"></i></div></div>';
+  list.innerHTML = doses.map(d => {
+    const st = doseStatus(d);
+    const map = { taken:["st-taken","✓ اتاخدت"], due:["st-due","⏰ مستنية"], missed:["st-late","✕ فاتت"], next:["st-next","⏳ جاي"], skipped:["st-late","تخطيت"] };
+    const [cls,label] = map[st] || map.next;
+    const btn = st === "taken" ? "" : '<button class="btn btn-ok" data-taken="' + esc(d.key) + '">اتاخد</button>';
+    return '<div class="card dose"><div class="time">' + fmtTime(d.time) + '</div><div class="body"><p class="name">' + esc(d.med.name) + '</p><p class="dose-txt">' + esc(d.med.dose || "—") + '</p><span class="status ' + cls + '">' + label + '</span></div>' + btn + '</div>';
+  }).join("");
+}
+function renderMeds(){
+  const list = document.getElementById("medsList"), meds = state.data.meds.slice().reverse();
+  if (!meds.length){ list.innerHTML = '<div class="card empty"><span class="big">📭</span>لسه مفيش أدوية مضافة.</div>'; return; }
+  list.innerHTML = meds.map(m => {
+    const end = addDays(m.startDate, Math.max(1,m.days) - 1);
+    const remaining = Math.max(0, Math.round((new Date(end) - new Date(todayStr()))/86400000) + 1);
+    return '<div class="card"><div class="meditem"><div><p style="margin:0;font-weight:800;font-size:16.5px">' + esc(m.name) + '</p><div class="times">' + esc(m.dose || "—") + ' · ' + m.times.map(fmtTime).join(" / ") + '</div><div class="times">من ' + fmtDate(m.startDate) + ' · ' + (remaining > 0 ? 'فاضل ' + remaining + ' يوم' : 'خلصت المدة') + '</div></div><button class="btn btn-danger" data-del="' + esc(m.id) + '">حذف</button></div></div>';
+  }).join("");
+}
+function renderLog(){
+  const list = document.getElementById("logList");
+  const recs = Object.entries(state.data.records).map(([k,v]) => { const [id,date,time] = k.split("__"); return { id, date, time, ...v, med: state.data.meds.find(m => m.id === id) }; })
+    .sort((a,b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 80);
+  if (!recs.length){ list.innerHTML = '<div class="card empty"><span class="big">🗂️</span>السجل فاضي لحد الآن.</div>'; return; }
+  const groups = {}; for (const r of recs) (groups[r.date] = groups[r.date] || []).push(r);
+  list.innerHTML = Object.keys(groups).sort().reverse().map(day => {
+    const rows = groups[day].map(r => '<div class="logrow"><span class="t">' + fmtTime(r.time) + '</span><span class="n">' + esc(r.med ? r.med.name : "دواء محذوف") + '</span><span class="badge ' + (r.status === "taken" ? "b-taken" : "b-skipped") + '">' + (r.status === "taken" ? "اتاخدت" : "تخطيت") + '</span></div>').join("");
+    return '<div class="logday">' + fmtDate(day) + '</div>' + rows;
+  }).join("");
+}
+const TONES = [
+  { id:"soft", name:"نبضة هادية" }, { id:"bell", name:"جرس" }, { id:"double", name:"تنبيه مزدوج" },
+  { id:"chime", name:"نغمة صاعدة" }, { id:"strong", name:"تنبيه قوي" }, { id:"silent", name:"صامت" }
+];
+let actx = null;
+function audio(){ if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); return actx; }
+function tone(id){
+  if (!id || id === "silent") return;
+  if (id === "custom"){ if (!playCustom()) tone("soft"); return; }
+  try {
+    const ac = audio(), t0 = ac.currentTime;
+    const beep = (freq, start, dur, type, vol) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0 + start);
+      g.gain.exponentialRampToValueAtTime(vol || 0.22, t0 + start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dur);
+      o.connect(g); g.connect(ac.destination); o.start(t0 + start); o.stop(t0 + start + dur + 0.03);
+    };
+    if (id === "soft")   { beep(660, 0, .45, "sine", .22); beep(520, .25, .5, "sine", .18); }
+    if (id === "bell")   { beep(880, 0, .9, "triangle", .22); beep(1320, .01, .7, "sine", .10); }
+    if (id === "double") { beep(780, 0, .18, "square", .16); beep(780, .28, .18, "square", .16); }
+    if (id === "chime")  { beep(523, 0, .35, "sine", .2); beep(659, .18, .35, "sine", .2); beep(784, .36, .55, "sine", .2); }
+    if (id === "strong") { beep(440, 0, .16, "square", .22); beep(440, .24, .16, "square", .22); beep(440, .48, .3, "square", .22); }
+  } catch(e){ console.warn("tone", e); }
+}
+/* ===== custom tone from device (stored in IndexedDB) ===== */
+const IDB_NAME = "dawai_db", IDB_STORE = "files", IDB_KEY = "customTone";
+let customMeta = null, customURL = null;
+function idbOpen(){ return new Promise((res,rej)=>{ const r = indexedDB.open(IDB_NAME,1); r.onupgradeneeded = () => { if(!r.result.objectStoreNames.contains(IDB_STORE)) r.result.createObjectStore(IDB_STORE); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbPut(v){ const db = await idbOpen(); return new Promise((res,rej)=>{ const tx = db.transaction(IDB_STORE,"readwrite"); tx.objectStore(IDB_STORE).put(v, IDB_KEY); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); }); }
+async function idbGet(){ const db = await idbOpen(); return new Promise((res,rej)=>{ const tx = db.transaction(IDB_STORE,"readonly"); const rq = tx.objectStore(IDB_STORE).get(IDB_KEY); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error); }); }
+async function idbDel(){ const db = await idbOpen(); return new Promise((res,rej)=>{ const tx = db.transaction(IDB_STORE,"readwrite"); tx.objectStore(IDB_STORE).delete(IDB_KEY); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); }); }
+function playCustom(){
+  if (!customURL) return false;
+  try { const a = new Audio(customURL); a.volume = 1; const pr = a.play(); if (pr && pr.catch) pr.catch(e => console.warn("audio play blocked", e)); return true; }
+  catch(e){ console.warn("custom tone", e); return false; }
+}
+async function loadCustomTone(){
+  try {
+    const v = await idbGet();
+    if (v && v.blob){ customMeta = { name: v.name || "ملف صوتي" }; customURL = URL.createObjectURL(v.blob); }
+  } catch(e){ console.warn("idb", e); }
+  renderSettings();
+}
+async function pickToneFile(file){
+  if (!file) return;
+  try {
+    await idbPut({ blob: file, name: file.name, type: file.type, size: file.size, savedAt: Date.now() });
+    if (customURL) URL.revokeObjectURL(customURL);
+    customMeta = { name: file.name }; customURL = URL.createObjectURL(file);
+    renderSettings(); playCustom();
+    toast("تم حفظ الملف — دوس «استخدم النغمة»");
+  } catch(e){ console.warn(e); toast("مش قادر أحفظ الملف على الجهاز"); }
+}
+function renderSettings(){
+  const toneId = (state.data.settings && state.data.settings.tone) || "soft";
+  document.getElementById("toneList").innerHTML = TONES.map(t =>
+    '<div class="tonerow ' + (t.id === toneId ? "sel" : "") + '"><span class="pick"></span><span class="lbl">' + t.name + '</span>' +
+    '<button class="btn btn-ghost btn-sm" data-tone="' + t.id + '">تجربة</button>' +
+    '<button class="btn btn-primary btn-sm" data-pick="' + t.id + '">' + (t.id === toneId ? "مختارة" : "اختار") + '</button></div>').join("") +
+    '<div class="tonerow ' + (toneId === "custom" ? "sel" : "") + '"><span class="pick"></span><span class="lbl">نغمة من جهازك</span>' +
+    (customMeta ? '<button class="btn btn-ghost btn-sm" data-tone="custom">تجربة</button><button class="btn btn-primary btn-sm" data-pick="custom">' + (toneId === "custom" ? "مختارة" : "اختار") + '</button>' : '<span class="hint" style="margin:0">مفيش ملف</span>') +
+    '</div>';
+  const cst = document.getElementById("customToneState");
+  if (cst) cst.textContent = customMeta ? ("الملف المحفوظ: " + customMeta.name) : "مفيش ملف محفوظ لحد الآن.";
+  const ca = document.getElementById("customActions");
+  if (ca) ca.style.display = customMeta ? "block" : "none";
+  const granted = ("Notification" in window) && Notification.permission === "granted";
+  const denied = ("Notification" in window) && Notification.permission === "denied";
+  const box = document.getElementById("notifState");
+  if (granted) box.innerHTML = '<div class="okbox">✓ إشعارات الموبايل مفعّلة. هتوصلك في ميعاد كل جرعة والتطبيق مفتوح أو في الخلفية.</div>';
+  else if (denied) box.innerHTML = '<div class="warnbox">الإشعارات مقفولة من إعدادات المتصفح. افتح: منيو ⋮ ← الإعدادات ← إعدادات الموقع ← الإشعارات ← سماح، وبعدين أعد تحميل الصفحة.</div>';
+  else box.innerHTML = '<div class="warnbox">لسه مأخدتش إذن الإشعارات. دوس الزرار تحت واختار «سماح».</div>';
+  document.getElementById("enableNotifBtn").textContent = granted ? "إشعارات مفعّلة ✓" : "تشغيل إشعارات الموبايل";
+  const chip = document.getElementById("notifChip");
+  chip.className = "chip" + (granted ? " on" : "");
+  chip.textContent = granted ? "🔔 التنبيهات شغالة" : (denied ? "🔕 التنبيهات مقفولة" : "🔔 تشغيل التنبيهات");
+}
+async function initSW(){ if (!("serviceWorker" in navigator)) return null; try { return await navigator.serviceWorker.register("sw.js"); } catch(e){ console.warn("sw", e); return null; } }
+async function askPermission(){
+  if (!("Notification" in window)){ toast("المتصفح ده مش بيدعم التنبيهات"); return; }
+  let p = Notification.permission;
+  if (p === "default") p = await Notification.requestPermission();
+  renderSettings();
+  if (p === "granted"){ toast("التنبيهات اتفعّلت ✓"); await showNotification("دوائي (Dawai)", "تمام، هنفكرك بمواعيد الدوا في وقتها.", "welcome"); tone((state.data.settings && state.data.settings.tone) || "soft"); }
+  else if (p === "denied"){ toast("الإذن مرفوض — فعّله من إعدادات المتصفح"); }
+}
+async function showNotification(title, body, tag){
+  if (!("Notification" in window) || Notification.permission !== "granted") return false;
+  const opts = { body, tag: tag || ("dawai-" + Date.now()), dir:"rtl", lang:"ar", icon:"icon-192.png", badge:"icon-192.png", vibrate:[220,120,220], requireInteraction:true };
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg && reg.showNotification){ await reg.showNotification(title, opts); return true; }
+    new Notification(title, opts); return true;
+  } catch(e){ try { new Notification(title, { body, dir:"rtl" }); return true; } catch(_){ return false; } }
+}
+function showBanner(title, body){
+  document.getElementById("bannerTitle").textContent = title;
+  document.getElementById("bannerBody").textContent = body;
+  document.getElementById("banner").classList.add("show");
+  setTimeout(() => document.getElementById("banner").classList.remove("show"), 15000);
+}
+function notifiedSet(){ try { return new Set(JSON.parse(localStorage.getItem(LS_NOTIFIED) || "[]")); } catch(e){ return new Set(); } }
+function markNotified(key){ const s = notifiedSet(); s.add(key); try { localStorage.setItem(LS_NOTIFIED, JSON.stringify([...s].slice(-200))); } catch(e){} }
+async function fireDose(dose){
+  const body = dose.med.name + " — " + (dose.med.dose || "");
+  const ok = await showNotification("وقت الدوا 💊", body, dose.key);
+  tone((state.data.settings && state.data.settings.tone) || "soft");
+  showBanner("وقت الدوا 💊", body + (ok ? "" : " (فعّل الإشعارات من الإعدادات)"));
+  markNotified(dose.key);
+}
+async function checkReminders(){
+  if (!state.ready) return;
+  const t = todayStr(), nm = nowMins(), seen = notifiedSet();
+  for (const dose of dosesForDate(t)){
+    if (state.data.records[dose.key]) continue;
+    const m = mins(dose.time);
+    if (nm < m || nm - m > 45) continue;
+    if (seen.has(dose.key)) continue;
+    await fireDose(dose);
+  }
+  scheduleNext();
+}
+let nextTimer = null;
+function scheduleNext(){
+  clearTimeout(nextTimer);
+  const now = Date.now();
+  const all = dosesForDate(todayStr()).concat(dosesForDate(addDays(todayStr(), 1)));
+  let best = null;
+  for (const d of all){
+    if (state.data.records[d.key]) continue;
+    const ms = timeMs(d.date, d.time);
+    if (ms > now && (!best || ms < best.ms)) best = { ms };
+  }
+  if (!best) return;
+  nextTimer = setTimeout(checkReminders, Math.max(1000, Math.min(best.ms - now, 3600000)));
+}
+function icsEscape(s){ return String(s || "").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
+function buildICS(){
+  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Dawai//Dawai Medication Reminders//AR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:دوائي (Dawai)"];
+  const stamp = new Date().toISOString().replace(/[-:]/g,"").split(".")[0] + "Z";
+  let n = 0;
+  for (const med of state.data.meds){
+    if (med.active === false) continue;
+    const end = addDays(med.startDate, Math.max(1, med.days) - 1);
+    for (const t of med.times){
+      n++;
+      const dt = med.startDate.replace(/-/g,"") + "T" + t.replace(":","") + "00";
+      const until = end.replace(/-/g,"") + "T235900";
+      L.push("BEGIN:VEVENT","UID:dawai-" + med.id + "-" + t.replace(":","") + "@dawai","DTSTAMP:" + stamp,
+        "DTSTART:" + dt,"DTEND:" + dt,"RRULE:FREQ=DAILY;UNTIL=" + until,
+        "SUMMARY:" + icsEscape("دوا: " + med.name),"DESCRIPTION:" + icsEscape((med.dose || "") + " — تذكير من تطبيق دوائي"),
+        "BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:" + icsEscape("وقت دوا " + med.name),"END:VALARM","END:VEVENT");
+    }
+  }
+  L.push("END:VCALENDAR");
+  return { text: L.join("\r\n"), count: n };
+}
+function downloadICS(){
+  const { text, count } = buildICS();
+  if (!count){ toast("ضيف دواء الأول عشان نعمل المواعيد"); return; }
+  const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "dawai-reminders.ics";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("تم تنزيل " + count + " تذكير — افتحه وأضفه للتقويم");
+}
+function addTimeRow(val){
+  const wrap = document.getElementById("timesWrap");
+  const row = document.createElement("div");
+  row.className = "times-row";
+  row.innerHTML = '<input type="time" value="' + (val || "08:00") + '"><button class="rm" type="button" title="حذف">×</button>';
+  row.querySelector(".rm").onclick = () => { if (wrap.children.length > 1) row.remove(); };
+  wrap.appendChild(row);
+}
+function saveMed(){
+  const name = document.getElementById("medName").value.trim();
+  const dose = document.getElementById("medDose").value.trim();
+  const days = Math.max(1, Math.min(180, parseInt(document.getElementById("medDays").value || "7", 10)));
+  const times = [...document.querySelectorAll("#timesWrap input[type=time]")].map(i => i.value).filter(Boolean);
+  if (!name){ toast("اكتب اسم الدوا"); return; }
+  if (!times.length){ toast("حدد ميعاد واحد على الأقل"); return; }
+  state.data.meds.push({ id: uid4(), name, dose, times: [...new Set(times)].sort(), days, startDate: todayStr(), active: true, createdAt: Date.now() });
+  queueSave();
+  document.getElementById("medName").value = ""; document.getElementById("medDose").value = ""; document.getElementById("medDays").value = "7";
+  document.getElementById("timesWrap").innerHTML = ""; addTimeRow("08:00");
+  switchView("today"); toast("تم حفظ الدوا ✓"); scheduleNext();
+}
+function switchView(name){
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === "view-" + name));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.view === name));
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+document.addEventListener("click", e => {
+  const nav = e.target.closest("nav button");
+  if (nav){ switchView(nav.dataset.view); return; }
+  const taken = e.target.closest("[data-taken]");
+  if (taken){ saveRecord(taken.dataset.taken, "taken"); return; }
+  const del = e.target.closest("[data-del]");
+  if (del){ const med = state.data.meds.find(m => m.id === del.dataset.del);
+    if (med && confirm("تحذف «" + med.name + "»؟")){ state.data.meds = state.data.meds.filter(m => m.id !== del.dataset.del); queueSave(); toast("تم الحذف"); scheduleNext(); } return; }
+  const tn = e.target.closest("[data-tone]");
+  if (tn){ tone(tn.dataset.tone); return; }
+  const pk = e.target.closest("[data-pick]");
+  if (pk){ state.data.settings = state.data.settings || {}; state.data.settings.tone = pk.dataset.pick; queueSave(); renderSettings(); tone(pk.dataset.pick); toast("تم اختيار النغمة"); return; }
+});
+document.getElementById("saveMedBtn").onclick = saveMed;
+document.getElementById("addTimeBtn").onclick = () => addTimeRow("20:00");
+document.getElementById("testBtn").onclick = async () => {
+  await showNotification("وقت الدوا 💊", "دي تجربة للتنبيه — كده هينبّهك في الميعاد.", "test-" + Date.now());
+  tone((state.data.settings && state.data.settings.tone) || "soft");
+  showBanner("وقت الدوا 💊", "دي تجربة للتنبيه — كده هينبّهك في الميعاد.");
+};
+document.getElementById("notifChip").onclick = askPermission;
+document.getElementById("enableNotifBtn").onclick = askPermission;
+document.getElementById("icsBtn").onclick = downloadICS;
+document.getElementById("bannerX").onclick = () => document.getElementById("banner").classList.remove("show");
+document.getElementById("pickToneBtn").onclick = () => document.getElementById("toneFile").click();
+document.getElementById("toneFile").onchange = e => { const f = e.target.files && e.target.files[0]; pickToneFile(f); e.target.value = ""; };
+document.getElementById("previewCustomBtn").onclick = () => { if (!playCustom()) toast("مفيش ملف محفوظ"); };
+document.getElementById("useCustomBtn").onclick = () => { state.data.settings = state.data.settings || {}; state.data.settings.tone = "custom"; queueSave(); renderSettings(); toast("النغمة المخصصة اتختارت"); };
+document.getElementById("delCustomBtn").onclick = async () => { try { await idbDel(); } catch(e){} if (customURL){ URL.revokeObjectURL(customURL); customURL = null; } customMeta = null; if (state.data.settings && state.data.settings.tone === "custom"){ state.data.settings.tone = "soft"; queueSave(); } renderSettings(); toast("تم حذف الملف"); };
+loadCustomTone();
+document.getElementById("medStart").value = fmtDate(todayStr());
+addTimeRow("08:00");
+initSW().then(() => renderSettings());
+renderAll();
+boot();
+setInterval(checkReminders, 20000);
+setInterval(renderToday, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkReminders(); });
+</script>
+</body>
+</html>
